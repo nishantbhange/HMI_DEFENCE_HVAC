@@ -226,8 +226,6 @@ typedef enum {
 
 
 
-
-
 extern volatile  HMI_t HMI;
 extern volatile  uint32_t Global_Tick_Count;
 extern volatile bool Check_Status_Flag ;

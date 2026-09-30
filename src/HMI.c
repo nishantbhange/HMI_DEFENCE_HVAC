@@ -92,16 +92,39 @@
  static void Draw_Curr_View_Screen(void);
  static void Exit_Curr_View_Mode(void);
 
- static inline float ADC_Volts_To_Amps(float volts){
-     if(volts <= 0.0f){
-         return 0.0f;
-     }
-     if(volts < 0.9567f){
-         return volts * (11.2f / 0.9567f);
-     }
+#define CT_LIN_K                2.331689f
+#define CT_LIN_D                1.486247f
+#define CT_RAMP_V_COMPRESSOR    0.30f   // Vout (after x3)
+#define CT_RAMP_V_CONDENSER     0.06f   // Vout (no divider)
 
-     return (6.269f * volts * volts) - (10.912f * volts) + 16.012f;
- }
+// ramp slope that meets the linear segment exactly at rv
+#define CT_RAMP_K(rv)   ((CT_LIN_K * (rv) + CT_LIN_D) / (rv))
+
+static inline float CT_Vout_To_Amps(float vout, float ramp_v){
+    if(vout <= 0.0f){
+        return 0.0f;
+    }
+    if(vout < ramp_v){                      // dead-zone ramp, continuous with linear
+        return vout * CT_RAMP_K(ramp_v);
+    }
+    if(vout < 4.5f){                        // linear region
+        return (CT_LIN_K * vout) + CT_LIN_D;
+    }
+    if(vout <= 8.2f){                       // saturation region (calibrated, up to 25 A)
+        return (0.299628f * vout * vout) - (0.316903f * vout) + 7.337446f;
+    }
+    // Above 25 A: EXTRAPOLATED, not measured
+    return 24.885824f + 4.596996f * (vout - 8.2f);
+}
+
+static inline float ADC_Volts_To_Amps(float volts, Part_t Comp_Or_Else){
+    if(Comp_Or_Else == Compressor){
+        // compressor has 1/3 divider: pin voltage -> Vout
+        return CT_Vout_To_Amps(volts * 3.0f, CT_RAMP_V_COMPRESSOR);
+    }
+    // condenser / blower: no divider, pin voltage == Vout
+    return CT_Vout_To_Amps(volts, CT_RAMP_V_CONDENSER);
+}
  static void update_state_ADC_Error(void );
  static void update_state_HPSW_Error(void );
  static void update_state_LPSW_Error(void );
@@ -1898,8 +1921,8 @@ static void Draw_Curr_View_Screen(void){
     char buf[17];
 
     if(Curr_View_Source == CURR_VIEW_COMPRESSOR){
-        float    comp_a     = ADC_Volts_To_Amps(ADC_Data.ADC_Compressor_Val);
-        float    cond_a     = ADC_Volts_To_Amps(ADC_Data.ADC_Condenser_Val);
+        float    comp_a     = ADC_Volts_To_Amps(ADC_Data.ADC_Compressor_Val,Compressor);
+        float    cond_a     = ADC_Volts_To_Amps(ADC_Data.ADC_Condenser_Val, Condenser);
         uint16_t comp_x100  = (uint16_t)(comp_a * 100.0f);
         uint16_t cond_x100  = (uint16_t)(cond_a * 100.0f);
 
@@ -1909,7 +1932,7 @@ static void Draw_Curr_View_Screen(void){
         LCD_String_XY(1, 0, buf);
     }
     else{ // CURR_VIEW_BLOWER
-        float    blow_a    = ADC_Volts_To_Amps(ADC_Data.ADC_Blower_Val);
+        float    blow_a    = ADC_Volts_To_Amps(ADC_Data.ADC_Blower_Val, Blower);
         uint16_t blow_x100 = (uint16_t)(blow_a * 100.0f);
 
         LCD_String_XY(0, 0, "BLOWER CURRENT  ");
