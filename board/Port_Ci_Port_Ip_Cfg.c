@@ -133,7 +133,6 @@ PortContainer_0_BOARD_InitPeripherals:
   - {pin_num: '21', peripheral: PORTC, signal: 'port, 2', pin_signal: PTC2, direction: INPUT, DFE: state_1}
   - {pin_num: '22', peripheral: PORTD, signal: 'port, 7', pin_signal: PTD7, direction: INPUT, DFE: state_1}
   - {pin_num: '26', peripheral: ADC0, signal: adc0_se8, pin_signal: PTC0, direction: INPUT, DFE: state_1}
-  - {pin_num: '29', peripheral: ADC0, signal: adc0_se13, pin_signal: PTC15, direction: INPUT, DFE: state_1}
   - {pin_num: '61', peripheral: PORTC, signal: 'port, 5', pin_signal: PTC5, direction: OUTPUT, PE: state_1}
   - {pin_num: '59', peripheral: PORTE, signal: 'port, 1', pin_signal: PTE1, direction: OUTPUT, PE: state_1}
   - {pin_num: '57', peripheral: PORTA, signal: 'port, 11', pin_signal: PTA11, direction: OUTPUT, PE: state_1}
@@ -155,6 +154,7 @@ PortContainer_0_BOARD_InitPeripherals:
   - {pin_num: '47', peripheral: PORTA, signal: 'port, 3', pin_signal: PTA3, direction: INPUT, PE: state_0, PS: state_0, DFE: state_1}
   - {pin_num: '48', peripheral: PORTA, signal: 'port, 2', pin_signal: PTA2, direction: INPUT, PE: state_0, DFE: state_1}
   - {pin_num: '11', peripheral: PORTB, signal: 'port, 7', pin_signal: PTB7, direction: OUTPUT, PE: state_1, PS: state_1, initValue: state_1}
+  - {pin_num: '31', peripheral: ADC0, signal: adc0_se7, pin_signal: PTB3, direction: INPUT, DFE: state_1}
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS ***********
  */
 /* clang-format on */
@@ -296,6 +296,17 @@ Port_Ci_Port_Ip_PinSettingsConfig g_pin_mux_InitConfigArr_PortContainer_0_BOARD_
     },
     {
         .portBase        = IP_PORTB,
+        .gpioBase        = NULL_PTR,
+        .pinPortIdx      = 3U,
+        .pullConfig      = PORT_INTERNAL_PULL_NOT_ENABLED,
+        .driveStrength   = PORT_DRIVE_STRENGTH_LOW,
+        .passiveFilter   = (boolean)FALSE,
+        .mux             = PORT_MUX_ALT0,
+        .lockRegister    = PORT_LOCK_REGISTER_DISABLED,
+        .digitalFilter   = (boolean)TRUE,
+    },
+    {
+        .portBase        = IP_PORTB,
         .gpioBase        = IP_PTB,
         .pinPortIdx      = 4U,
         .pullConfig      = PORT_INTERNAL_PULL_NOT_ENABLED,
@@ -365,17 +376,6 @@ Port_Ci_Port_Ip_PinSettingsConfig g_pin_mux_InitConfigArr_PortContainer_0_BOARD_
         .driveStrength   = PORT_DRIVE_STRENGTH_LOW,
         .passiveFilter   = (boolean)FALSE,
         .mux             = PORT_MUX_ADC_INTERLEAVE,
-        .lockRegister    = PORT_LOCK_REGISTER_DISABLED,
-        .digitalFilter   = (boolean)TRUE,
-    },
-    {
-        .portBase        = IP_PORTC,
-        .gpioBase        = NULL_PTR,
-        .pinPortIdx      = 15U,
-        .pullConfig      = PORT_INTERNAL_PULL_NOT_ENABLED,
-        .driveStrength   = PORT_DRIVE_STRENGTH_LOW,
-        .passiveFilter   = (boolean)FALSE,
-        .mux             = PORT_MUX_ALT0,
         .lockRegister    = PORT_LOCK_REGISTER_DISABLED,
         .digitalFilter   = (boolean)TRUE,
     },

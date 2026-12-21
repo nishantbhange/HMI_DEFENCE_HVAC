@@ -110,7 +110,7 @@ bool EEPROM_Read(EEPROM_Data_t *Data)
 }
 
 /* EEPROM_Data_t must remain naturally aligned - guaranteed now by the
- * explicit field ordering in EEPROM.h, not by luck. */
+ * explicit field ordering in EEPROM.h*/
 bool EEPROM_Write(const EEPROM_Data_t *Data)
 {
     if (Data == NULL) { return false; }

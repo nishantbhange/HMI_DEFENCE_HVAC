@@ -25,6 +25,9 @@ endif
 -include ../makefile.defs
 
 # Add inputs and outputs from these tool invocations to the build variables 
+SECONDARY_FLASH += \
+HMI_V1.bin \
+
 SECONDARY_SIZE += \
 HMI_V1.siz \
 
@@ -40,6 +43,12 @@ HMI_V1.elf: $(OBJS) C:/Users/admin/workspaceS32DS.3.6.5/HMI_V1/Project_Settings/
 	@echo 'Finished building target: $@'
 	@echo ' '
 
+HMI_V1.bin: HMI_V1.elf
+	@echo 'Invoking: Standard S32DS Create Flash Image'
+	arm-none-eabi-objcopy -O binary HMI_V1.elf  "HMI_V1.bin"
+	@echo 'Finished building: $@'
+	@echo ' '
+
 HMI_V1.siz: HMI_V1.elf
 	@echo 'Invoking: Standard S32DS Print Size'
 	arm-none-eabi-size --format=berkeley HMI_V1.elf
@@ -51,7 +60,7 @@ clean:
 	-$(RM) ./*
 	-@echo ' '
 
-secondary-outputs: $(SECONDARY_SIZE)
+secondary-outputs: $(SECONDARY_FLASH) $(SECONDARY_SIZE)
 
 .PHONY: all clean dependents
 

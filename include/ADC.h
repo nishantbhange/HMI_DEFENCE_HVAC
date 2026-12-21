@@ -69,7 +69,7 @@ extern volatile ADC_RollingAvg_t Blower_Avg;
 
 typedef enum
 {
-    ADC_TEMP_SENSOR     = 13,
+    ADC_TEMP_SENSOR     = 7,
     ADC_COMPRESSOR_CT   = 15,
     ADC_CONDENSER_CT    = 8,
     ADC_BLOWER_CT       = 9

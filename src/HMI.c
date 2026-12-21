@@ -17,7 +17,7 @@
 
 
 //It gates both the 5-second condenser-before-compressor stagger (COMPRESSOR_STAGGER_DELAY_MS)
- //and the 10-second solenoid post-start hold (TICK_COUNT_10SEC) off the same counter
+//and the 10-second solenoid post-start hold (TICK_COUNT_10SEC) off the same counter
   static volatile uint32_t Systick_Tick_Count_Stagger=0;
 
 
@@ -97,11 +97,19 @@
 #define CT_RAMP_V_COMPRESSOR    0.30f   // Vout (after x3)
 #define CT_RAMP_V_CONDENSER     0.06f   // Vout (no divider)
 
+#define CT_BLOWER_FLOOR_V       0.0002f
+#define CT_BLOWER_ULO_K         42.396840f
+#define CT_BLOWER_ULO_D         0.153599f
+#define CT_BLOWER_CROSS_V       0.033262f
+
+#define CT_BLOWER_BRIDGE_K   16.51f    // 0.0104-0.1V bridge segment
+#define CT_BLOWER_BRIDGE_D   0.373f
+
 // ramp slope that meets the linear segment exactly at rv
 #define CT_RAMP_K(rv)   ((CT_LIN_K * (rv) + CT_LIN_D) / (rv))
 
 static inline float CT_Vout_To_Amps(float vout, float ramp_v){
-    if(vout <= 0.0f){
+    if(vout <= 0.03f){
         return 0.0f;
     }
     if(vout < ramp_v){                      // dead-zone ramp, continuous with linear
@@ -116,13 +124,30 @@ static inline float CT_Vout_To_Amps(float vout, float ramp_v){
     // Above 25 A: EXTRAPOLATED, not measured
     return 24.885824f + 4.596996f * (vout - 8.2f);
 }
-
+static inline float Blower_Vout_To_Amps(float vout){
+    if(vout <= 0.0f)                 return 0.0f;
+    if(vout < 0.0007f)               return vout * 128.571429f;                    // 0 - 0.09A
+    if(vout < 0.0019f)               return vout * 125.000000f + 0.002500f;        // 0.09A - 0.24A
+    if(vout < 0.0021f)               return vout * 300.000000f - 0.330000f;        // 0.24A - 0.30A
+    if(vout < 0.0027f)               return vout * 116.666667f + 0.055000f;        // 0.30A - 0.37A
+    if(vout < 0.0052f)               return vout * 40.000000f  + 0.262000f;        // 0.37A - 0.47A
+    if(vout < 0.0104f)               return vout * 9.615385f   + 0.420000f;        // 0.47A - 0.52A
+    if(vout < 0.0550f)               return vout * 4.035874f   + 0.478027f;        // 0.52A - 0.70A
+    if(vout < 0.1000f)               return vout * 22.666667f  - 0.546667f;        // 0.70A - 1.72A
+    if(vout < 4.5f)                  return (2.331689f * vout) + 1.486247f;        // main curve picks up here (continuous: 1.72A)
+    if(vout <= 8.2f)                 return (0.299628f*vout*vout) - (0.316903f*vout) + 7.337446f;
+    return 24.885824f + 4.596996f * (vout - 8.2f);
+}
 static inline float ADC_Volts_To_Amps(float volts, Part_t Comp_Or_Else){
     if(Comp_Or_Else == Compressor){
         // compressor has 1/3 divider: pin voltage -> Vout
         return CT_Vout_To_Amps(volts * 3.0f, CT_RAMP_V_COMPRESSOR);
     }
-    // condenser / blower: no divider, pin voltage == Vout
+    //blower
+    if(Comp_Or_Else == Blower){
+          return Blower_Vout_To_Amps(volts);
+      }
+    // condenser
     return CT_Vout_To_Amps(volts, CT_RAMP_V_CONDENSER);
 }
  static void update_state_ADC_Error(void );
@@ -878,7 +903,7 @@ else{
 
 	    HMI->set_temp=Fixed_To_Temp(First_EEPROM_Data.set_temp_x10);
 		HMI->status=AC_on;
-		HMI->mode=(Mode_t)First_EEPROM_Data.curr_mode;
+		HMI->mode=Auto_Mode;
 	    HMI->condenser_state=(Condenser_t)First_EEPROM_Data.condenser_state;
 	    HMI->user_compressor_state=Compressor_off ;
 		HMI->curr_temp=Fixed_To_Temp(First_EEPROM_Data.curr_temp_x10);

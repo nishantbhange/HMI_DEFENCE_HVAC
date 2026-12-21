@@ -281,7 +281,7 @@ void ADC0_IRQHandler(void){
 	    //PTC0 -ADC channel 8
 		//PTC1 -ADC channel 9
 		//PTC17 -ADC channel 15
-		//PTC15 -ADC channel 13
+		//PTB3 -ADC channel 7 - temp sensor
 
 		 if((IP_ADC0->SC1[0] & ADC_SC1_COCO_MASK) == 0){
 		        return;   //conversion not actually done
